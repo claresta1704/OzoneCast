@@ -1,0 +1,21 @@
+location_name,scenario,mae,rmse,r2
+Location_1,Skenario 1,4.2135,6.5222,0.9846
+Location_1,Skenario 2,4.0724,6.2138,0.986
+Location_2,Skenario 1,4.0153,6.3933,0.9907
+Location_2,Skenario 2,4.251,6.4965,0.9904
+Location_3,Skenario 1,4.5091,7.1496,0.9783
+Location_3,Skenario 2,4.2246,6.6347,0.9813
+Location_4,Skenario 1,3.698,5.8496,0.9854
+Location_4,Skenario 2,3.6281,5.5895,0.9867
+Location_5,Skenario 1,5.1353,8.0394,0.9833
+Location_5,Skenario 2,5.054,7.6519,0.9849
+Location_6,Skenario 1,4.393,7.1175,0.9847
+Location_6,Skenario 2,4.1582,6.6389,0.9867
+Location_7,Skenario 1,3.5998,6.4415,0.9707
+Location_7,Skenario 2,3.555,6.3026,0.972
+Location_8,Skenario 1,3.7419,6.5895,0.9688
+Location_8,Skenario 2,3.6204,6.2461,0.9719
+Location_9,Skenario 1,3.4719,5.8072,0.9794
+Location_9,Skenario 2,3.1994,5.2914,0.9829
+Location_10,Skenario 1,4.64,7.8015,0.9793
+Location_10,Skenario 2,4.4984,7.3969,0.9814
