@@ -80,9 +80,10 @@ export default function AreaDetailPage() {
         </p>
       </header>
 
-      <div className="content-wrapper">
+      <div className="content-wrapper area-main-content">
         <div className="area-content-layout">
-          <div>
+          {/* LEFT CONTENT */}
+          <div className="area-left-content">
             <div className="area-header-action">
               <h2 className="area-title-text">{areaTitle}</h2>
               <Link href="/" className="back-btn-grad">
