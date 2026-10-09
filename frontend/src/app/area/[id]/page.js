@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { calculateISPU, getISPUCategory } from '@/utils/ispu';
+import { Sun, Moon } from 'lucide-react';
 
 const Plot = dynamic(() => import('react-plotly.js'), { ssr: false });
 
@@ -20,6 +21,7 @@ export default function AreaDetailPage() {
 
   const [apiData, setApiData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
     const fetchData = () => {
@@ -69,7 +71,7 @@ export default function AreaDetailPage() {
   const barColors = yValues.map((val) => getISPUCategory(val).colorHex);
 
   return (
-    <main className="main-container page-area-bg no-padding-bottom">
+    <main className={`main-container page-area${darkMode ? ' dark-mode' : ''}`}>
       <header className="header-container">
         <h1 className="logo-title">
           <span className="text-ozone">Ozone</span>
@@ -223,7 +225,8 @@ export default function AreaDetailPage() {
                     y: yValues,
                     type: 'bar',
                     marker: { color: barColors },
-                    hovertemplate: 'Hour: %{x}<br>ISPU: <b>%{y}</b><extra></extra>',
+                    hovertemplate:
+                      'Hour: %{x}<br>ISPU: <b>%{y}</b><extra></extra>',
                   },
                 ]}
                 layout={{
@@ -234,16 +237,16 @@ export default function AreaDetailPage() {
                   xaxis: {
                     dtick: 1,
                     showgrid: true,
-                    gridcolor: '#F1F5F9',
-                    tickfont: { size: 10, color: '#64748B' },
+                    gridcolor: 'rgba(255,255,255,0.15)',
+                    tickfont: { size: 10, color: darkMode ? '#FFFFFF' : '#64748B' },
                     fixedrange: true,
                   },
                   yaxis: {
                     range: [0, 360],
                     dtick: 90,
                     showgrid: true,
-                    gridcolor: '#E2E8F0',
-                    tickfont: { size: 10, color: '#64748B' },
+                    gridcolor: 'rgba(255,255,255,0.15)',
+                    tickfont: { size: 10, color: darkMode ? '#FFFFFF' : '#64748B' },
                     fixedrange: true,
                   },
                   paper_bgcolor: 'rgba(0,0,0,0)',
@@ -285,6 +288,21 @@ export default function AreaDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Dark Mode Toggle */}
+      <button
+        type="button"
+        className={`theme-toggle${darkMode ? ' theme-toggle-dark' : ''}`}
+        onClick={() => setDarkMode((previousMode) => !previousMode)}
+        aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      >
+        {darkMode ? (
+          <Moon size={25} strokeWidth={1.8} />
+        ) : (
+          <Sun size={25} strokeWidth={1.8} />
+        )}
+      </button>
     </main>
   );
 }

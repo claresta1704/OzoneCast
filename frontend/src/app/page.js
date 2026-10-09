@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { calculateISPU, getISPUCategory } from '@/utils/ispu';
+import { Sun, Moon } from 'lucide-react';
 
 const InteractiveMap = dynamic(() => import('@/components/InteractiveMap'), {
   ssr: false,
@@ -20,6 +21,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 export default function Home() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
     const fetchData = () => {
@@ -64,7 +66,7 @@ export default function Home() {
   }));
 
   return (
-    <main className="main-container">
+    <main className={`main-container${darkMode ? ' dark-mode' : ''}`}>
       <header className="header-container">
         <h1 className="logo-title">
           <span className="text-ozone">Ozone</span>
@@ -195,13 +197,28 @@ export default function Home() {
       </div>
 
       <Image
-        src="/gedung1.svg"
+        src={darkMode ? "/gedung1-dark.svg" : "/gedung1.svg"}
         alt="Building Background"
         width={1440}
         height={300}
         className="building-bg"
         priority
       />
+
+      {/* Dark Mode Toggle */}
+      <button
+        type="button"
+        className={`theme-toggle${darkMode ? ' theme-toggle-dark' : ''}`}
+        onClick={() => setDarkMode((previousMode) => !previousMode)}
+        aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      >
+        {darkMode ? (
+          <Moon size={25} strokeWidth={1.8} />
+        ) : (
+          <Sun size={25} strokeWidth={1.8} />
+        )}
+      </button>
     </main>
   );
 }
