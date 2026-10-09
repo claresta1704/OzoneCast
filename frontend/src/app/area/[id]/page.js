@@ -228,12 +228,15 @@ export default function AreaDetailPage() {
                 ]}
                 layout={{
                   autosize: true,
+                  dragmode: false,
+                  hovermode: 'closest',
                   margin: { l: 30, r: 10, t: 10, b: 30 },
                   xaxis: {
                     dtick: 1,
                     showgrid: true,
                     gridcolor: '#F1F5F9',
                     tickfont: { size: 10, color: '#64748B' },
+                    fixedrange: true,
                   },
                   yaxis: {
                     range: [0, 360],
@@ -241,11 +244,18 @@ export default function AreaDetailPage() {
                     showgrid: true,
                     gridcolor: '#E2E8F0',
                     tickfont: { size: 10, color: '#64748B' },
+                    fixedrange: true,
                   },
                   paper_bgcolor: 'rgba(0,0,0,0)',
                   plot_bgcolor: 'rgba(0,0,0,0)',
                 }}
-                config={{ responsive: true, displayModeBar: false }}
+                config={{
+                  responsive: true,
+                  displayModeBar: false,
+                  scrollZoom: false,
+                  doubleClick: false,
+                  staticPlot: false,
+                }}
                 className="chart-wrapper"
               />
             ) : (
