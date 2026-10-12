@@ -519,14 +519,19 @@ a {
 .area-cards-group {
   display: flex;
   flex-direction: row;
-  gap: clamp(8px,2vw,24px);
+  gap: clamp(8px,2vw,50px);
   min-width: 0;
   flex: 1 1 auto;
+  justify-content: center;
 }
 
 .area-cards-group .ispu-card-block {
-  flex: 1 1 0;
-  min-width: 0;
+  max-width: 400px;
+}
+
+.area-cards-group .ispu-top-section {
+  display: flex;
+  justify-content: center;
 }
 
 .globe-illustration-wrapper {
@@ -649,55 +654,11 @@ a {
   background-color: #000000;
 }
 
-/* TABLET */
-@media (max-width: 900px) {
-  .content-wrapper {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  .ispu-cards-container {
-    gap: 10px;
-  }
-
-  .ispu-card-block {
-    padding: 10px 12px;
-  }
-
-  .ispu-top-section {
-    gap: 8px;
-  }
-
-  .ispu-bottom-section {
-    gap: 8px;
-  }
-
-  .bottom-section-grid {
-    gap: 16px;
-  }
-
-  .area-content-layout {
-    gap: 18px;
-  }
-
-  .area-cards-group {
-    gap: 10px;
-  }
-
-  .bottom-white-panel {
-    grid-template-columns: minmax(0,1fr) minmax(0,1.5fr);
-  }
-}
-
 /* PHONE */
 @media (max-width: 600px) {
   .header-container {
     padding: 10px 14px;
     gap: 8px;
-  }
-
-  .logo-title {
-    font-size: 22px;
   }
 
   .header-description {
@@ -717,10 +678,7 @@ a {
   }
 
   .ispu-cards-container {
-    width: 100%;
-    display: flex;
     flex-direction: row !important;
-    align-items: stretch;
     gap: 7px;
   }
 
@@ -737,19 +695,18 @@ a {
     align-items: stretch;
     gap: 2px;
   }
-
   
-.ispu-glow-box {
-  width: 100%;
-  height: clamp(62px, 20vw, 86px);
-  flex: 0 0 auto;
-  align-self: center;
-  background: radial-gradient(
-    circle,
-    var(--glow-color, rgba(200, 200, 200, 0.5)) 0%,
-    rgba(255, 255, 255, 0) 50%
-  );
-}
+  .ispu-glow-box {
+    width: 100%;
+    height: clamp(62px, 20vw, 86px);
+    flex: 0 0 auto;
+    align-self: center;
+    background: radial-gradient(
+      circle,
+      var(--glow-color, rgba(200, 200, 200, 0.5)) 0%,
+      rgba(255, 255, 255, 0) 50%
+    );
+  }
 
   .ozone-caption {
     top: 0;
@@ -769,11 +726,10 @@ a {
     font-size: 7px;
   }
 
-  .ispu-info {
+  .ispu-cards-container .ispu-info {
     width: 100%;
     text-align: center;
     align-items: center;
-    gap: 2px;
   }
 
   .update-time {
@@ -811,7 +767,7 @@ a {
 
   .preventive-box {
     width: 100%;
-    align-items: flex-start;
+    justify-content: center;
     gap: 5px;
   }
 
@@ -839,10 +795,6 @@ a {
     flex: none;
   }
 
-  .section-text {
-    font-size: 10px;
-  }
-
   .map-card-wrapper {
     height: 55vw;
     min-height: 220px;
@@ -863,10 +815,6 @@ a {
   .area-header-action {
     flex-wrap: wrap;
     gap: 8px;
-  }
-
-  .area-title-text {
-    font-size: 20px;
   }
 
   .back-btn-grad {
@@ -904,11 +852,6 @@ a {
     display: none;
   }
 
-  .globe-illustration-small {
-    height: 190px;
-    max-width: 75%;
-  }
-
   .bottom-white-panel {
     grid-template-columns: 1fr;
     gap: 22px;
@@ -920,6 +863,13 @@ a {
 
   .chart-wrapper {
     height: 190px;
+  }
+
+  .theme-toggle {
+    width: 46px;
+    height: 46px;
+    right: 14px;
+    bottom: 14px;
   }
 }
 
@@ -945,16 +895,15 @@ a {
     padding: 8px 6px;
     border-radius: 14px;
   }
-
   
-.ispu-glow-box {
-  height: 58px;
-  background: radial-gradient(
-    circle,
-    var(--glow-color, rgba(200, 200, 200, 0.5)) 0%,
-    rgba(255, 255, 255, 0) 50%
-  );
-}
+  .ispu-glow-box {
+    height: 58px;
+    background: radial-gradient(
+      circle,
+      var(--glow-color, rgba(200, 200, 200, 0.5)) 0%,
+      rgba(255, 255, 255, 0) 50%
+    );
+  }
 
   .ispu-number {
     font-size: 32px;
@@ -980,117 +929,6 @@ a {
   .area-btn {
     padding: 8px 9px;
     font-size: 8px;
-  }
-}
-
-@media (min-width: 901px) {
-  .ispu-card-block {
-    padding: 20px 24px;
-    border-radius: 28px;
-    gap: 5px;
-  }
-
-  .ispu-top-section {
-    gap: 28px;
-  }
-
-  .ispu-glow-box {
-    width: 220px;
-    height: 130px;
-  }
-
-  .ispu-number {
-    font-size: 82px;
-  }
-
-  .ispu-unit {
-    font-size: 13px;
-  }
-
-  .ozone-caption {
-    font-size: 14px;
-  }
-
-  .ispu-info {
-    gap: 4px;
-  }
-
-  .update-time {
-    font-size: 14px;
-  }
-
-  .location-name {
-    font-size: 32px;
-  }
-
-  .status-level {
-    font-size: 16px;
-  }
-
-  .ispu-bottom-section {
-    gap: 28px;
-  }
-
-  .meter-bar-container {
-    width: 220px;
-    height: 18px;
-  }
-
-  .meter-thumb {
-    width: 22px;
-    height: 22px;
-    border-width: 3.5px;
-  }
-
-  .icon-warning {
-    width: 28px;
-    height: 28px;
-    font-size: 14px;
-  }
-
-  .preventive-text {
-    font-size: 15px;
-  }
-
-  .map-card-wrapper {
-    height: 380px;
-  }
-
-  .area-cards-group {
-    gap: 24px;
-  }
-
-  .area-content-layout {
-    gap: 32px;
-  }
-
-  .globe-illustration-small {
-    height: 320px;
-  }
-
-  .bottom-white-panel {
-    min-height: 45vh;
-    padding: 32px 40px;
-    gap: 40px;
-  }
-
-  .chart-wrapper {
-    height: 220px;
-  }
-
-  .preventive-title,
-  .chart-title {
-    font-size: 18px;
-  }
-
-  .preventive-text-item {
-    font-size: 15px;
-  }
-
-  .preventive-icon {
-    width: 28px;
-    height: 28px;
-    font-size: 16px;
   }
 }
 
@@ -1186,13 +1024,4 @@ a {
   background: #000000;
   color: #FFFFFF;
   border-color: #FFFFFF;
-}
-
-@media (max-width: 600px) {
-  .theme-toggle {
-    width: 46px;
-    height: 46px;
-    right: 14px;
-    bottom: 14px;
-  }
 }
