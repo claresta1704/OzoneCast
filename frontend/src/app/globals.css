@@ -710,7 +710,7 @@ a {
 
   .ozone-caption {
     top: 0;
-    left: 50%;
+    left: 30%;
     transform: translateX(-50%);
     font-size: clamp(7px,2.1vw,10px);
   }
@@ -722,7 +722,7 @@ a {
 
   .ispu-unit {
     bottom: 1px;
-    right: 4px;
+    right: 20%;
     font-size: 7px;
   }
 
