@@ -79,6 +79,18 @@ a {
   line-height: 1.35;
 }
 
+.logo-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* Jarak antara gambar ikon dan tulisan OzoneCast */
+}
+
+.logo-icon {
+  width: clamp(24px, 2.2vw, 32px);
+  height: clamp(24px, 2.2vw, 32px);
+  object-fit: contain;
+}
+
 .main-container {
   position: relative;
   z-index: 1;

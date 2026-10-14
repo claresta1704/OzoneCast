@@ -68,10 +68,20 @@ export default function Home() {
   return (
     <main className={`main-container${darkMode ? ' dark-mode' : ''}`}>
       <header className="header-container">
-        <h1 className="logo-title">
-          <span className="text-ozone">Ozone</span>
-          <span className="text-cast">Cast</span>
-        </h1>
+        <div className="logo-brand">
+          <Image
+            src="/icon.png" 
+            alt="OzoneCast Logo" 
+            width={32} 
+            height={32} 
+            className="logo-icon"
+            priority
+          />
+          <h1 className="logo-title">
+            <span className="text-ozone">Ozone</span>
+            <span className="text-cast">Cast</span>
+          </h1>
+        </div>
         <p className="header-description">
           We predict ozone concentration in your area to help you plan your outdoor activities safely
         </p>

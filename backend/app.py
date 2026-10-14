@@ -165,7 +165,7 @@ def get_model(location_id):
   return None
 
 def predict_next_hour(
-    location_id, recent_lags, temp=30.0, rain=0.0, humidity=75.0, wind=10.0
+    location_id, recent_lags, temp, rain, humidity, wind
 ):
   model = get_model(location_id)
 
@@ -338,11 +338,15 @@ def ozone_by_location(location_id):
     if len(chart_data) >= 3
     else []
   )
-
-  latest_temp = current_data["temperature"] if current_data else 30.0
-  latest_rain = current_data["rain"] if current_data else 0.0
-  latest_hum = current_data["humidity"] if current_data else 75.0
-  latest_wind = current_data["wind_speed"] if current_data else 10.0
+  
+  if not current_data:
+    print(f"[PREDICT FAILED] No current data available for location {location_id}")
+    predicted_ozone = None
+  else:
+    latest_temp = current_data["temperature"]
+    latest_rain = current_data["rain"]
+    latest_hum = current_data["humidity"]
+    latest_wind = current_data["wind_speed"]
 
   model_start = time.time()
   predicted_ozone = predict_next_hour(
