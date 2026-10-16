@@ -102,6 +102,7 @@ a {
   display: flex;
   flex-direction: column;
   background: linear-gradient(135deg,#93C4F3 0%,#BFF9EC 100%);
+  align-items: center;
 }
 
 .building-bg {
@@ -111,7 +112,7 @@ a {
   left: 50%;
   transform: translateX(-50%);
   min-width: 100%;
-  max-width: 100%;
+  max-width: 1440px;
   height: auto;
   pointer-events: none;
   z-index: -1;
@@ -119,6 +120,7 @@ a {
 
 .content-wrapper {
   width: 100%;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0 clamp(12px,2vw,24px) 40px;
   display: flex;
@@ -448,11 +450,19 @@ a {
   display: flex;
   flex-direction: column;
   padding-bottom: 0;
-  justify-content: space-between;
+  justify-content: flex-start;
+  align-items: center;
+  position: relative;
 }
 
 .page-area > * {
   min-width: 0;
+}
+
+.page-area .content-wrapper{
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
 }
 
 .bottom-white-panel {
@@ -462,9 +472,16 @@ a {
   opacity: 100%;
   border-radius: clamp(18px,2.7vw,32px) clamp(18px,2.7vw,32px) 0 0;
   padding: clamp(20px,2.8vw,32px) clamp(16px,3.3vw,40px);
-  margin-top: 0;
+  margin-top: 40px;
   margin-bottom: 0;
   box-shadow: 0 -10px 30px rgba(0,0,0,0.05);
+  flex-grow: 1;
+}
+
+.bottom-white-panel-content {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0,1fr) minmax(0,1.8fr);
   gap: clamp(20px,3.3vw,40px);

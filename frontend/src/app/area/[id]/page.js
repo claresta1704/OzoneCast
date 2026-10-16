@@ -66,7 +66,10 @@ export default function AreaDetailPage() {
 
   // Grafik 24 jam
   const historyList = apiData?.history_24h || [];
-  const xValues = historyList.map((d) => `${d.hour}:00`);
+  
+  // Menggunakan indeks unik (0, 1, 2, dst.) agar jam yang sama (misal 11:00 kemarin & hari ini) tidak bergabung
+  const xValues = historyList.map((_, index) => index);
+  const tickLabels = historyList.map((d) => `${d.hour}:00`);
   const yValues = historyList.map((d) => calculateISPU(d.ozone));
   const barColors = yValues.map((val) => getISPUCategory(val).colorHex);
 
@@ -198,102 +201,109 @@ export default function AreaDetailPage() {
 
       {/* Panel Bawah */}
       <div className="bottom-white-panel">
-        {/* Preventive Actions */}
-        <div className="preventive-list-container">
-          <h3 className="preventive-title">
-            Preventive Actions for The Next Hour
-          </h3>
-          {loading ? (
-            <div className="preventive-item">
-              <div className="preventive-icon">!</div>
-              <p className="preventive-text-item loading-text">
-                Loading preventive actions...
-              </p>
-            </div>
-          ) : (
-            predictData.actions.map((act, idx) => (
-              <div key={idx} className="preventive-item">
+        <div className="bottom-white-panel-content">
+          {/* Preventive Actions */}
+          <div className="preventive-list-container">
+            <h3 className="preventive-title">
+              Preventive Actions for The Next Hour
+            </h3>
+            {loading ? (
+              <div className="preventive-item">
                 <div className="preventive-icon">!</div>
-                <p className="preventive-text-item">{act}</p>
+                <p className="preventive-text-item loading-text">
+                  Loading preventive actions...
+                </p>
               </div>
-            ))
-          )}
-        </div>
-
-        {/* Grafik tren 24 jam */}
-        <div className="chart-container">
-          <h3 className="chart-title">
-            24-Hour Trend
-          </h3>
-          
-          <div className="chart-wrapper">
-            {!loading && historyList.length > 0 ? (
-              <Plot
-                data={[
-                  {
-                    x: xValues,
-                    y: yValues,
-                    type: 'bar',
-                    marker: { color: barColors },
-                    hovertemplate:
-                      'Hour: %{x}<br>ISPU: <b>%{y}</b><extra></extra>',
-                  },
-                ]}
-                layout={{
-                  autosize: true,
-                  dragmode: false,
-                  hovermode: 'closest',
-                  margin: { l: 30, r: 10, t: 10, b: 30 },
-                  xaxis: {
-                    dtick: 1,
-                    showgrid: true,
-                    gridcolor: 'rgba(255,255,255,0.15)',
-                    tickfont: { size: 10, color: darkMode ? '#FFFFFF' : '#64748B' },
-                    fixedrange: true,
-                  },
-                  yaxis: {
-                    range: [0, 360],
-                    dtick: 90,
-                    showgrid: true,
-                    gridcolor: 'rgba(255,255,255,0.15)',
-                    tickfont: { size: 10, color: darkMode ? '#FFFFFF' : '#64748B' },
-                    fixedrange: true,
-                  },
-                  paper_bgcolor: 'rgba(0,0,0,0)',
-                  plot_bgcolor: 'rgba(0,0,0,0)',
-                }}
-                config={{
-                  responsive: true,
-                  displayModeBar: false,
-                  scrollZoom: false,
-                  doubleClick: false,
-                  staticPlot: false,
-                }}
-                className="chart-wrapper"
-              />
             ) : (
-              <div className="chart-loading-placeholder loading-text">
-                {loading ? 'Loading chart...' : 'No historical data available'}
-              </div>
+              predictData.actions.map((act, idx) => (
+                <div key={idx} className="preventive-item">
+                  <div className="preventive-icon">!</div>
+                  <p className="preventive-text-item">{act}</p>
+                </div>
+              ))
             )}
           </div>
 
-          {/* Legend Warna */}
-          <div className="chart-legend">
-            <div className="legend-item">
-              <div className="legend-color-dot good" /> Good
+          {/* Grafik tren 24 jam */}
+          <div className="chart-container">
+            <h3 className="chart-title">
+              24-Hour Trend
+            </h3>
+            
+            <div className="chart-wrapper">
+              {!loading && historyList.length > 0 ? (
+                <Plot
+                  data={[
+                    {
+                      x: xValues,
+                      y: yValues,
+                      type: 'bar',
+                      marker: { color: barColors },
+                      hovertemplate:
+                        'Hour: %{customdata}<br>ISPU: <b>%{y}</b><extra></extra>',
+                      customdata: tickLabels,
+                    },
+                  ]}
+                  layout={{
+                    autosize: true,
+                    dragmode: false,
+                    hovermode: 'closest',
+                    margin: { l: 30, r: 10, t: 10, b: 30 },
+                    xaxis: {
+                      tickmode: 'array',
+                      tickvals: xValues,
+                      ticktext: tickLabels,
+                      dtick: 1,
+                      tickangle: 50,
+                      showgrid: true,
+                      gridcolor: 'rgba(255,255,255,0.15)',
+                      tickfont: { size: 10, color: darkMode ? '#FFFFFF' : '#64748B' },
+                      fixedrange: true,
+                    },
+                    yaxis: {
+                      range: [0, 360],
+                      dtick: 90,
+                      showgrid: true,
+                      gridcolor: 'rgba(255,255,255,0.15)',
+                      tickfont: { size: 10, color: darkMode ? '#FFFFFF' : '#64748B' },
+                      fixedrange: true,
+                    },
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                  }}
+                  config={{
+                    responsive: true,
+                    displayModeBar: false,
+                    scrollZoom: false,
+                    doubleClick: false,
+                    staticPlot: false,
+                  }}
+                  className="chart-wrapper"
+                />
+              ) : (
+                <div className="chart-loading-placeholder loading-text">
+                  {loading ? 'Loading chart...' : 'No historical data available'}
+                </div>
+              )}
             </div>
-            <div className="legend-item">
-              <div className="legend-color-dot moderate" /> Moderate
-            </div>
-            <div className="legend-item">
-              <div className="legend-color-dot unhealthy" /> Unhealthy
-            </div>
-            <div className="legend-item">
-              <div className="legend-color-dot very-unhealthy" /> Very Unhealthy
-            </div>
-            <div className="legend-item">
-              <div className="legend-color-dot hazardous" /> Hazardous
+
+            {/* Legend Warna */}
+            <div className="chart-legend">
+              <div className="legend-item">
+                <div className="legend-color-dot good" /> Good
+              </div>
+              <div className="legend-item">
+                <div className="legend-color-dot moderate" /> Moderate
+              </div>
+              <div className="legend-item">
+                <div className="legend-color-dot unhealthy" /> Unhealthy
+              </div>
+              <div className="legend-item">
+                <div className="legend-color-dot very-unhealthy" /> Very Unhealthy
+              </div>
+              <div className="legend-item">
+                <div className="legend-color-dot hazardous" /> Hazardous
+              </div>
             </div>
           </div>
         </div>
