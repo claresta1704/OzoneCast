@@ -21,7 +21,16 @@ export default function AreaDetailPage() {
 
   const [apiData, setApiData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('ozone_dark_mode') === 'true';
+    }
+    return true;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('ozone_dark_mode', darkMode);
+  }, [darkMode]);
 
   useEffect(() => {
     const fetchData = () => {
