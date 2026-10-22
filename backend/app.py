@@ -270,10 +270,13 @@ def cron_trigger():
 
 @app.route("/api/ozone")
 def ozone_all():
-  try:
-    update_ozone_data()
-  except Exception as e:
-    print(f"[AUTO-UPDATE ERROR] Failed to update data at /api/ozone: {e}")
+  if should_update_ozone_data():
+    update_start = time.time()
+    try:
+      update_ozone_data()
+    except Exception as e:
+      print(f"[AUTO-UPDATE ERROR] Failed to update data at /api/ozone: {e}")
+    print(f"[TIME] Update data all location: {time.time() - update_start:.2f}s")
 
   rows = get_last_24_hours()
   locations = {}
@@ -305,7 +308,7 @@ def ozone_by_location(location_id):
       )
 
     print(
-      f"[TIME] update_ozone_data: "
+      f"[TIME] Update data location {location_id}: "
       f"{time.time() - update_start:.2f}s"
     )
 
