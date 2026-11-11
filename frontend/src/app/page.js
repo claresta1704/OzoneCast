@@ -43,7 +43,7 @@ function getMatchedAreaIndex(lat, lon) {
 export default function Home() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [locationName, setLocationName] = useState('Daerah Khusus Ibukota Jakarta');
+  const [locationName, setLocationName] = useState('Jakarta Pusat');
   const [userCoords, setUserCoords] = useState(null);
   const [matchedArea, setMatchedArea] = useState(null);
   const [darkMode, setDarkMode] = useState(() => {
@@ -81,21 +81,22 @@ export default function Home() {
           setMatchedArea(matched.areaName);
 
           try {
-            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+            const response = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=id`
+            );
             const result = await response.json();
-            const address = result.address || {};
-            const detectedLocation = address.city;
+            const detectedLocation = result.locality;
             setLocationName(detectedLocation);
           } catch (e) {
             console.error("Gagal mendeteksi wilayah:", e);
-            setLocationName('Daerah Khusus Ibukota Jakarta');
+            setLocationName('Jakarta Pusat');
           }
 
           fetchData(matched.apiIndex);
         },
         (error) => {
           console.log("Akses lokasi ditolak.");
-          setLocationName('Daerah Khusus Ibukota Jakarta');
+          setLocationName('Jakarta Pusat');
           fetchData(0);
         },
         { timeout: 10000 }

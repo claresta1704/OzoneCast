@@ -1,14 +1,22 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import { calculateISPU, getISPUCategory } from '@/utils/ispu';
 import { Sun, Moon } from 'lucide-react';
 
 const Plot = dynamic(() => import('react-plotly.js'), { ssr: false });
+const InteractiveMap = dynamic(() => import('@/components/InteractiveMap'), {
+  ssr: false,
+  loading: () => (
+    <div className="map-loading-placeholder loading-text">
+      Loading Area Map...
+    </div>
+  ),
+});
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -75,22 +83,39 @@ export default function AreaDetailPage() {
 
   // Grafik 24 jam
   const historyList = apiData?.history_24h || [];
-  
-  // Menggunakan indeks unik (0, 1, 2, dst.) agar jam yang sama (misal 11:00 kemarin & hari ini) tidak bergabung
   const xValues = historyList.map((_, index) => index);
   const tickLabels = historyList.map((d) => `${d.hour}:00`);
   const yValues = historyList.map((d) => calculateISPU(d.ozone));
   const barColors = yValues.map((val) => getISPUCategory(val).colorHex);
+
+  const formatDateTimeRange = () => {
+    if (!historyList || historyList.length === 0) return '';
+    const startObj = new Date(historyList[0].datetime);
+    const endObj = new Date(historyList[historyList.length - 1].datetime);
+    const options = { 
+      day: 'numeric', 
+      month: 'short', 
+      year: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false 
+    };
+
+    // 'id-ID' agar otomatis jadi bahasa indonesia (Nov, Des, dll) atau 'en-US' untuk inggris
+    const formatter = new Intl.DateTimeFormat('id-ID', options);
+
+    return ` (${formatter.format(startObj)} - ${formatter.format(endObj)})`;
+  };
 
   return (
     <main className={`main-container page-area${darkMode ? ' dark-mode' : ''}`}>
       <header className="header-container">
         <div className="logo-brand">
           <Image
-            src="/icon.png" 
-            alt="OzoneCast Logo" 
-            width={32} 
-            height={32} 
+            src="/icon.png"
+            alt="OzoneCast Logo"
+            width={32}
+            height={32}
             className="logo-icon"
             priority
           />
@@ -115,130 +140,131 @@ export default function AreaDetailPage() {
               </Link>
             </div>
 
-            <div className="area-cards-group">
-              {/* Current Card */}
-              <div className="ispu-card-block">
-                <div className="ispu-top-section">
-                  <div 
-                    className="ispu-glow-box"
-                    style={{'--glow-color': loading ? 'rgba(200,200,200,0.3)' : currentData.radialColor}}
-                  >
-                    <span className="ozone-caption">O₃ : <strong>{loading ? '...' : currentOzone}</strong><small> μg/m³</small></span>
-                    <span className="ispu-number">{loading ? '...' : currentIspu}</span>
-                    <span className="ispu-unit">ISPU</span>
+            {/* Top Cards Layout */}
+            <div className="area-top-cards-layout">
+              {/* Current & Prediction Cards */}
+              <div className="area-cards-group">
+                {/* Current Card */}
+                <div className="ispu-card-block">
+                  <div className="ispu-top-section">
+                    <div
+                      className="ispu-glow-box"
+                      style={{ '--glow-color': loading ? 'rgba(200,200,200,0.3)' : currentData.radialColor }}
+                    >
+                      <span className="ozone-caption">O₃ : <strong>{loading ? '...' : currentOzone}</strong><small> μg/m³</small></span>
+                      <span className="ispu-number">{loading ? '...' : currentIspu}</span>
+                      <span className="ispu-unit">ISPU</span>
+                    </div>
+                  </div>
+                  <div className="ispu-bottom-section column-layout">
+                    <div className="meter-bar-container full-width">
+                      <div
+                        className="meter-thumb"
+                        style={{ '--thumb-pos': `${loading ? 0 : currentThumbPos}%` }}
+                      />
+                    </div>
+                    <div className="ispu-info">
+                      <p className="update-time">Last update: {loading ? '...' : lastTime}</p>
+                      <p className="status-level">
+                        Level:{' '}
+                        {loading ? (
+                          <span className="loading-text">Loading...</span>
+                        ) : (
+                          <span
+                            className="status-level-text"
+                            style={{ '--level-color': currentData.hexColor }}
+                          >
+                            {currentData.status}
+                          </span>
+                        )}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <div className="ispu-bottom-section column-layout">
-                  <div className="meter-bar-container full-width">
-                    <div 
-                      className="meter-thumb" 
-                      style={{'--thumb-pos': `${loading ? 0 : currentThumbPos}%`}} 
-                    />
+
+                {/* Prediction Card */}
+                <div className="ispu-card-block">
+                  <div className="ispu-top-section">
+                    <div
+                      className="ispu-glow-box"
+                      style={{ '--glow-color': loading ? 'rgba(200,200,200,0.3)' : predictData.radialColor }}
+                    >
+                      <span className="ozone-caption">O₃ : <strong>{loading ? '...' : predictOzone}</strong><small> μg/m³</small></span>
+                      <span className="ispu-number">{loading ? '...' : predictIspu}</span>
+                      <span className="ispu-unit">ISPU</span>
+                    </div>
                   </div>
-                  <div className="ispu-info">
-                    <p className="update-time">Last update: {loading ? '...' : lastTime}</p>
-                    <p className="status-level">
-                      Level:{' '}
-                      {loading ? (
-                        <span className="loading-text">Loading...</span>
-                      ) : (
-                        <span 
-                          className="status-level-text"
-                          style={{'--level-color': currentData.hexColor}}
-                        >
-                          {currentData.status}
-                        </span>
-                      )}
-                    </p>
+                  <div className="ispu-bottom-section column-layout">
+                    <div className="meter-bar-container full-width">
+                      <div
+                        className="meter-thumb"
+                        style={{ '--thumb-pos': `${loading ? 0 : predictThumbPos}%` }}
+                      />
+                    </div>
+                    <div className="ispu-info">
+                      <p className="update-time">Prediction for the next hour</p>
+                      <p className="status-level">
+                        Level:{' '}
+                        {loading ? (
+                          <span className="loading-text">Loading...</span>
+                        ) : (
+                          <span
+                            className="status-level-text"
+                            style={{ '--level-color': predictData.hexColor }}
+                          >
+                            {predictData.status}
+                          </span>
+                        )}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Prediction Card */}
-              <div className="ispu-card-block">
-                <div className="ispu-top-section">
-                  <div 
-                    className="ispu-glow-box"
-                    style={{'--glow-color': loading ? 'rgba(200,200,200,0.3)' : predictData.radialColor}}
-                  >
-                    <span className="ozone-caption">O₃ : <strong>{loading ? '...' : predictOzone}</strong><small> μg/m³</small></span>
-                    <span className="ispu-number">{loading ? '...' : predictIspu}</span>
-                    <span className="ispu-unit">ISPU</span>
-                  </div>
-                </div>
-                <div className="ispu-bottom-section column-layout">
-                  <div className="meter-bar-container full-width">
-                    <div 
-                      className="meter-thumb" 
-                      style={{'--thumb-pos': `${loading ? 0 : predictThumbPos}%`}} 
-                    />
-                  </div>
-                  <div className="ispu-info">
-                    <p className="update-time">Prediction for the next hour</p>
-                    <p className="status-level">
-                      Level:{' '}
-                      {loading ? (
-                        <span className="loading-text">Loading...</span>
-                      ) : (
-                        <span 
-                          className="status-level-text"
-                          style={{'--level-color': predictData.hexColor}}
-                        >
-                          {predictData.status}
-                        </span>
-                      )}
+              {/* Preventive Actions Card */}
+              <div className="ispu-card-block preventive-card-block">
+                <h3 className="preventive-title">
+                  Preventive Actions for The Next Hour
+                </h3>
+                {loading ? (
+                  <div className="preventive-item">
+                    <div className="icon-warning">!</div>
+                    <p className="preventive-text loading-text">
+                      Loading preventive actions...
                     </p>
                   </div>
-                </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {predictData.actions.map((act, idx) => (
+                      <div key={idx} className="preventive-item" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <div className="icon-warning">!</div>
+                        <p className="preventive-text" style={{ margin: 0 }}>{act}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
+
             </div>
-          </div>
-
-          {/* Kolom Kanan */}
-          <div className="globe-illustration-wrapper">
-            <Image
-              src="/gedung2.svg"
-              alt="Globe Earth Illustration"
-              width={350}
-              height={320}
-              className="globe-illustration-small"
-              priority
-            />
           </div>
         </div>
       </div>
 
-      {/* Panel Bawah */}
+      {/* Panel Bawah: Peta & Grafik Tren */}
       <div className="bottom-white-panel">
-        <div className="bottom-white-panel-content">
-          {/* Preventive Actions */}
-          <div className="preventive-list-container">
-            <h3 className="preventive-title">
-              Preventive Actions for The Next Hour
-            </h3>
-            {loading ? (
-              <div className="preventive-item">
-                <div className="preventive-icon">!</div>
-                <p className="preventive-text-item loading-text">
-                  Loading preventive actions...
-                </p>
-              </div>
-            ) : (
-              predictData.actions.map((act, idx) => (
-                <div key={idx} className="preventive-item">
-                  <div className="preventive-icon">!</div>
-                  <p className="preventive-text-item">{act}</p>
-                </div>
-              ))
-            )}
+        <div className="bottom-white-panel-content area-bottom-grid">
+
+          {/* Peta Square dengan Border Biru Dashboard */}
+          <div className="area-map-square-wrapper">
+            <InteractiveMap areaNumber={areaNumber} />
           </div>
 
           {/* Grafik tren 24 jam */}
           <div className="chart-container">
             <h3 className="chart-title">
-              24-Hour Trend
+              24-Hour Trend{formatDateTimeRange()}
             </h3>
-            
+
             <div className="chart-wrapper">
               {!loading && historyList.length > 0 ? (
                 <Plot
@@ -323,7 +349,7 @@ export default function AreaDetailPage() {
         type="button"
         className={`theme-toggle${darkMode ? ' theme-toggle-dark' : ''}`}
         onClick={() => setDarkMode((previousMode) => !previousMode)}
-        aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        aria-label={darkMode ? 'Switch to light mode' : 'Switch to light mode'}
         title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
       >
         {darkMode ? (

@@ -99,7 +99,78 @@ const geojsonData = {
   ]
 };
 
-export default function InteractiveMap({ userLocation }) {
+//untuk halaman pemantauan area, jika areaNumber dikirim
+export default function InteractiveMap({ userLocation, areaNumber }) {
+  if (areaNumber) {
+    const feature = geojsonData.features[areaNumber - 1] || geojsonData.features[0];
+    const selectedFeatureData = {
+      type: "FeatureCollection",
+      features: [feature]
+    };
+
+    const coords = feature.geometry.coordinates[0];
+    const lons = coords.map(c => c[0]);
+    const lats = coords.map(c => c[1]);
+
+    const minLon = Math.min(...lons);
+    const maxLon = Math.max(...lons);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+
+    const centerLat = (minLat + maxLat) / 2;
+    const centerLon = (minLon + maxLon) / 2;
+
+    // Batas maxBounds dibuat persis pas di garis kotak area agar tidak bisa digeser keluar
+    const maxBounds = [
+      [minLat, minLon],
+      [maxLat, maxLon]
+    ];
+
+    const styleSingleFeature = () => ({
+      color: '#3B82F6',
+      weight: 3,
+      fillColor: '#5C67BA',
+      fillOpacity: 0.2, // Dibuat lebih transparan agar tile peta di bawahnya tetap terlihat pas di dalam kotak
+    });
+
+    const onEachSingleFeature = (feat, layer) => {
+      if (feat.properties && feat.properties.name) {
+        layer.bindTooltip(feat.properties.name.toUpperCase(), {
+          permanent: true,
+          direction: 'center',
+          className: 'area-map-label'
+        });
+      }
+    };
+
+    return (
+      <MapContainer 
+        center={[centerLat, centerLon]} 
+        zoom={11}
+        minZoom={11}
+        maxZoom={13}
+        maxBounds={maxBounds}
+        maxBoundsViscosity={1.0}
+        dragging={true}
+        scrollWheelZoom={true}
+        zoomControl={true}
+        style={{ width: '100%', height: '100%', borderRadius: 'inherit' }}
+      >
+        <TileLayer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; OpenStreetMap'
+        />
+
+        <GeoJSON 
+          data={selectedFeatureData} 
+          style={styleSingleFeature}
+          onEachFeature={onEachSingleFeature}
+          interactive={false}
+        />
+      </MapContainer>
+    );
+  }
+
   const center = [-6.2, 106.8];
   const styleFeature = () => ({
     color: '#3B3B98',

@@ -82,7 +82,7 @@ a {
 .logo-brand {
   display: flex;
   align-items: center;
-  gap: 10px; /* Jarak antara gambar ikon dan tulisan OzoneCast */
+  gap: 10px;
 }
 
 .logo-icon {
@@ -181,7 +181,6 @@ a {
   gap: clamp(8px,2.3vw,28px);
   min-width: 0;
 }
-
 
 .ispu-glow-box {
   position: relative;
@@ -538,24 +537,31 @@ a {
 
 .area-content-layout {
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: space-between;
   gap: clamp(16px,2.7vw,32px);
   width: 100%;
   min-width: 0;
 }
 
-.area-cards-group {
-  display: flex;
-  flex-direction: row;
-  gap: clamp(8px,2vw,50px);
+.area-top-cards-layout {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: stretch;
+  gap: clamp(8px,2vw,24px);
+  width: 100%;
   min-width: 0;
-  flex: 1 1 auto;
-  justify-content: center;
+}
+
+.area-cards-group {
+  display: contents;
 }
 
 .area-cards-group .ispu-card-block {
-  max-width: 400px;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-width: 0;
 }
 
 .area-cards-group .ispu-top-section {
@@ -563,18 +569,33 @@ a {
   justify-content: center;
 }
 
-.globe-illustration-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.preventive-card-block {
+  width: 100%;
   min-width: 0;
+  max-width: none;
+  height: auto;
+  align-self: stretch;
+  align-items: start;
 }
 
-.globe-illustration-small {
-  width: auto;
-  height: clamp(180px,22.2vw,320px);
-  max-width: 100%;
-  object-fit: contain;
+.area-map-square-wrapper {
+  width: 100%;
+  height: clamp(260px, 28vw, 340px);
+  border-radius: 0px !important;
+  border: clamp(2px, 0.3vw, 4px) solid #5C67BA;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+}
+
+.area-map-square-wrapper .leaflet-container {
+  border-radius: 0px !important;
+}
+
+.area-bottom-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) !important;
+  align-items: center;
+  gap: clamp(20px, 3.3vw, 40px);
 }
 
 .preventive-list-container {
@@ -588,6 +609,7 @@ a {
   font-size: clamp(14px,1.5vw,18px);
   font-weight: 700;
   color: #0F172A;
+  margin-top: 0px;
   margin-bottom: 8px;
 }
 
@@ -724,7 +746,7 @@ a {
     align-items: stretch;
     gap: 2px;
   }
-  
+
   .ispu-glow-box {
     width: 100%;
     height: clamp(62px, 20vw, 86px);
@@ -865,16 +887,35 @@ a {
     align-items: center;
   }
 
-  .area-cards-group {
-    flex-direction: row;
+  /* Dua kartu ISPU di atas, preventive card di bawah */
+  .area-top-cards-layout {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: repeat(2,minmax(0,1fr));
     align-items: stretch;
     width: 100%;
-    gap: 7px;
+    gap: 10px 7px;
+  }
+
+  .area-cards-group {
+    display: contents;
   }
 
   .area-cards-group .ispu-card-block {
-    width: calc((100% - 7px) / 2);
-    flex: 0 0 calc((100% - 7px) / 2);
+    width: 100%;
+    max-width: none;
+    flex: none;
+    height: auto;
+  }
+
+  .preventive-card-block {
+    width: 100%;
+    max-width: none;
+    grid-column: 1 / -1;
+    flex: none;
+    height: auto;
+    align-self: stretch;
+    align-items: stretch;
   }
 
   .globe-illustration-wrapper {
@@ -887,9 +928,17 @@ a {
     border-radius: 20px 20px 0 0;
   }
 
-  .bottom-white-panel-content {
-    grid-template-columns: 1fr;
+  .bottom-white-panel-content,
+  .bottom-white-panel-content.area-bottom-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100%;
     gap: 22px;
+  }
+
+  .area-map-square-wrapper,
+  .bottom-white-panel-content .chart-container {
+    width: 100%;
+    min-width: 0;
   }
 
   .chart-wrapper {
@@ -913,53 +962,6 @@ a {
   .content-wrapper {
     padding-left: 6px;
     padding-right: 6px;
-  }
-
-  .ispu-cards-container {
-    gap: 5px;
-  }
-
-  .ispu-card-block,
-  .area-cards-group .ispu-card-block {
-    width: calc((100% - 5px) / 2);
-    flex-basis: calc((100% - 5px) / 2);
-    padding: 8px 6px;
-    border-radius: 14px;
-  }
-  
-  .ispu-glow-box {
-    height: 58px;
-    background: radial-gradient(
-      circle,
-      var(--glow-color, rgba(200, 200, 200, 0.5)) 0%,
-      rgba(255, 255, 255, 0) 50%
-    );
-  }
-
-  .ispu-number {
-    font-size: 32px;
-  }
-
-  .location-name {
-    font-size: 11px;
-  }
-
-  .update-time,
-  .status-level {
-    font-size: 7px;
-  }
-
-  .preventive-text {
-    font-size: 7px;
-  }
-
-  .meter-bar-container {
-    height: 7px;
-  }
-
-  .area-btn {
-    padding: 8px 9px;
-    font-size: 8px;
   }
 }
 
@@ -988,6 +990,7 @@ a {
 .main-container.dark-mode .update-time,
 .main-container.dark-mode .location-name,
 .main-container.dark-mode .status-level,
+.main-container.dark-mode .preventive-title,
 .main-container.dark-mode .preventive-text,
 .main-container.dark-mode .section-text,
 .main-container.dark-mode .area-title-text,
@@ -996,7 +999,7 @@ a {
 .main-container.dark-mode .bottom-white-panel .chart-title,
 .main-container.dark-mode .bottom-white-panel .legend-item,
 .main-container.dark-mode .bottom-white-panel .chart-wrapper {
-  color: #FFFFFF;
+  color: #FFFFFF !important;
 }
 
 .main-container.dark-mode .loading-text {
