@@ -151,13 +151,16 @@ sample_loc_id = locations[0]
 df_24h_sample = loc_24h_samples[sample_loc_id].copy()
 x_time_labels = df_24h_sample["time"].dt.strftime("%H:%M")
 
+min_time = df_24h_sample["time"].min()
+max_time = df_24h_sample["time"].max()
+
 fig, ax = plt.subplots(figsize=(13, 6))
 ax.plot(x_time_labels, df_24h_sample["ozone"], marker='o', color='#2B2B2B', linewidth=2.5, label='Data Aktual (O3)', linestyle='-')
 ax.plot(x_time_labels, df_24h_sample["pred_s1"], marker='s', color='#5C67BA', linewidth=2, label='Prediksi Skenario 1 (Tanpa Meteo)', linestyle='--')
 ax.plot(x_time_labels, df_24h_sample["pred_s2"], marker='^', color='#00C49F', linewidth=2, label='Prediksi Skenario 2 (Dengan Meteo)', linestyle='-.')
 
 ax.set_title(f"Perbandingan Kedekatan Nilai Aktual vs Prediksi (Sample 24 Jam Terakhir Data Uji - Location {sample_loc_id + 1})", fontsize=12, fontweight='bold', pad=15)
-ax.set_xlabel("Waktu (Jam)", fontweight='bold', fontsize=11)
+ax.set_xlabel(f"Waktu (Jam) : {min_time} - {max_time}", fontweight='bold', fontsize=11)
 ax.set_ylabel("Konsentrasi Ozon (μg/m³)", fontweight='bold', fontsize=11)
 ax.tick_params(axis='x', rotation=45)
 ax.legend(loc="upper right", frameon=True, fontsize=10)
