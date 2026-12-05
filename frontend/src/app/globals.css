@@ -15,6 +15,7 @@ body {
 
 html {
   overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -150,6 +151,52 @@ a {
 
 .chart-loading-placeholder {
   height: clamp(160px,18.3vw,220px);
+}
+
+.ispu-level-legend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(10px,1.6vw,22px);
+  width: 100%;
+  margin-bottom: -10px;
+}
+
+.ispu-level-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(9px,1.15vw,14px);
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.ispu-level-dot {
+  width: clamp(9px,1vw,12px);
+  height: clamp(9px,1vw,12px);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ispu-level-dot.good {
+  background-color: #3CFF00;
+}
+
+.ispu-level-dot.moderate {
+  background-color: #00F2FE;
+}
+
+.ispu-level-dot.unhealthy {
+  background-color: #FFE600;
+}
+
+.ispu-level-dot.very-unhealthy {
+  background-color: #FF4242;
+}
+
+.ispu-level-dot.hazardous {
+  background-color: #3D1E1E;
 }
 
 .ispu-cards-container {
@@ -344,6 +391,22 @@ a {
   overflow-wrap: anywhere;
 }
 
+.know-more-link {
+  color: #1a1a1a;
+  font-size: clamp(10px,1.25vw,15px);
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  align-self: center;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.know-more-link:hover {
+  text-decoration: none;
+  opacity: 0.8;
+}
+
 .bottom-section-grid {
   display: flex;
   gap: clamp(16px,2.7vw,32px);
@@ -407,10 +470,10 @@ a {
 .area-btn {
   width: 100%;
   min-width: 0;
-  padding: clamp(8px,1.2vw,14px) clamp(10px,1.7vw,20px);
+  padding: clamp(8px,1.1vw,12px) clamp(12px,1.6vw,18px);
   background: rgba(255,255,255,0.70);
   border: 2px solid transparent;
-  border-radius: 50px;
+  border-radius: 22px;
   color: #3B82F6;
   font-size: clamp(9px,1.35vw,16px);
   font-weight: 800;
@@ -418,6 +481,10 @@ a {
   box-shadow: 0 4px 12px rgba(0,0,0,0.35);
   transition: all 0.2s ease;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
 }
 
 .area-btn:hover {
@@ -440,6 +507,46 @@ a {
 
 .area-map-label::before {
   display: none !important;
+}
+
+.ozone-info-section {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(14px,1.8vw,22px) clamp(16px,2.4vw,28px);
+  border-radius: clamp(16px,2.3vw,28px);
+  background: linear-gradient(135deg,#93C4F3 0%,#BFF9EC 100%);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+  text-align: center;
+  scroll-margin-top: clamp(80px, 8vw, 110px);
+  transition: background 0.25s ease;
+}
+
+.ozone-info-text {
+  color: #1a1a1a;
+  font-size: clamp(10px,1.25vw,15px);
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.55;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ozone-info-regulation {
+  color: #1a1a1a;
+  font-size: clamp(10px,1.25vw,15px);
+  font-weight: 500;
+  margin: clamp(10px,1.1vw,14px) 0 0;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.regulation-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .page-area {
@@ -728,6 +835,21 @@ a {
     gap: 18px;
   }
 
+  .ispu-level-legend {
+    gap: 8px 12px;
+    margin-bottom: -6px;
+  }
+
+  .ispu-level-item {
+    font-size: 8px;
+    gap: 4px;
+  }
+
+  .ispu-level-dot {
+    width: 8px;
+    height: 8px;
+  }
+
   .ispu-cards-container {
     flex-direction: row !important;
     gap: 7px;
@@ -835,6 +957,10 @@ a {
     text-align: left;
   }
 
+  .know-more-link {
+    font-size: 10px;
+  }
+
   .bottom-section-grid {
     flex-direction: column;
     gap: 18px;
@@ -859,8 +985,22 @@ a {
   }
 
   .area-btn {
-    padding: 9px 11px;
+    padding: 8px 10px;
+    border-radius: 16px;
     font-size: 9px;
+  }
+
+  .ozone-info-section {
+    width: 100%;
+    padding: 12px 12px;
+    border-radius: 16px;
+    scroll-margin-top: 72px;
+  }
+
+  .ozone-info-text,
+  .ozone-info-regulation {
+    font-size: 9px;
+    line-height: 1.45;
   }
 
   .area-header-action {
@@ -963,6 +1103,19 @@ a {
     padding-left: 6px;
     padding-right: 6px;
   }
+
+  .ispu-level-item {
+    font-size: 7px;
+  }
+
+  .know-more-link {
+    font-size: 9px;
+  }
+
+  .ozone-info-text,
+  .ozone-info-regulation {
+    font-size: 8px;
+  }
 }
 
 /* DARK MODE */
@@ -973,7 +1126,8 @@ a {
   transition: background 0.25s ease;
 }
 
-.main-container.dark-mode .ispu-card-block {
+.main-container.dark-mode .ispu-card-block,
+.main-container.dark-mode .ozone-info-section {
   background: linear-gradient(135deg, #001B36 0%, #5477D9 100%);
   transition: background 0.25s ease;
 }
@@ -990,9 +1144,14 @@ a {
 .main-container.dark-mode .update-time,
 .main-container.dark-mode .location-name,
 .main-container.dark-mode .status-level,
+.main-container.dark-mode .ispu-level-item,
 .main-container.dark-mode .preventive-title,
 .main-container.dark-mode .preventive-text,
+.main-container.dark-mode .know-more-link,
 .main-container.dark-mode .section-text,
+.main-container.dark-mode .ozone-info-text,
+.main-container.dark-mode .ozone-info-regulation,
+.main-container.dark-mode .regulation-link,
 .main-container.dark-mode .area-title-text,
 .main-container.dark-mode .bottom-white-panel .preventive-title,
 .main-container.dark-mode .bottom-white-panel .preventive-text-item,

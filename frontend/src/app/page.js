@@ -18,6 +18,19 @@ const InteractiveMap = dynamic(() => import('@/components/InteractiveMap'), {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
+const AREA_DESCRIPTIONS = [
+  'Jakarta Pusat dan Sekitarnya',
+  'Depok dan Sekitarnya',
+  'Bekasi dan Sekitarnya',
+  'Kab. Tangerang dan Sekitarnya',
+  'Cikarang dan Sekitarnya',
+  'Tangerang Selatan dan Sekitarnya',
+  'Kep. Seribu Barat dan Sekitarnya',
+  'Kep. Seribu Selatan dan Sekitarnya',
+  'Kab. Bogor Barat dan Sekitarnya',
+  'Kota Bogor dan Sekitarnya',
+];
+
 function getMatchedAreaIndex(lat, lon) {
   const areasBox = [
     { index: 0, latMin: -6.2, latMax: -5.8, lonMin: 106.6, lonMax: 107.0, name: 'AREA 1' },
@@ -38,6 +51,21 @@ function getMatchedAreaIndex(lat, lon) {
     }
   }
   return { apiIndex: 0, areaName: 'AREA 1' };
+}
+
+function formatDateTimeLabel(dateInput) {
+  if (!dateInput) return '-';
+  const parsedDate = new Date(dateInput);
+  if (Number.isNaN(parsedDate.getTime())) return '-';
+
+  const day = parsedDate.toLocaleDateString('en-GB', { day: '2-digit' });
+  const month = parsedDate.toLocaleDateString('en-GB', { month: 'short' });
+  const year = parsedDate.toLocaleDateString('en-GB', { year: 'numeric' });
+  const time = parsedDate
+    .toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false })
+    .replace(':', '.');
+
+  return `${day} ${month} ${year}, ${time}`;
 }
 
 export default function Home() {
@@ -112,6 +140,14 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
+  const handleScrollToOzoneInfo = (e) => {
+    e.preventDefault();
+    const target = document.getElementById('about-surface-ozone');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const currentOzone = data?.current?.ozone ?? 0;
   const predictOzone = data?.predicted_ozone ?? 0;
 
@@ -124,12 +160,33 @@ export default function Home() {
   const currentThumbPos = Math.min(Math.max((currentIspu / 300) * 100, 0), 100);
   const predictThumbPos = Math.min(Math.max((predictIspu / 300) * 100, 0), 100);
 
-  const lastTime = data?.current?.datetime? new Date(data.current.datetime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + " WIB" : "-";
+  const lastUpdateLabel = formatDateTimeLabel(data?.current?.datetime);
+
+  const nextHourDate = (() => {
+    if (data?.predicted_datetime) {
+      return new Date(data.predicted_datetime);
+    }
+    if (!data?.current?.datetime) return null;
+    const baseDate = new Date(data.current.datetime);
+    if (Number.isNaN(baseDate.getTime())) return null;
+    return new Date(baseDate.getTime() + 3600000);
+  })();
+
+  const nextHourLabel = formatDateTimeLabel(nextHourDate);
 
   const areas = Array.from({ length: 10 }, (_, i) => ({
     id: `area-${i + 1}`,
-    name: `AREA ${i + 1}`
+    name: `AREA ${i + 1}`,
+    description: AREA_DESCRIPTIONS[i]
   }));
+
+  const ispuLevels = [
+    { label: 'Good', className: 'good' },
+    { label: 'Moderate', className: 'moderate' },
+    { label: 'Unhealthy', className: 'unhealthy' },
+    { label: 'Very Unhealthy', className: 'very-unhealthy' },
+    { label: 'Hazardous', className: 'hazardous' },
+  ];
 
   return (
     <main className={`main-container${darkMode ? ' dark-mode' : ''}`}>
@@ -167,6 +224,16 @@ export default function Home() {
             </p>
           </div>
         )}
+
+        <div className="ispu-level-legend">
+          {ispuLevels.map((item) => (
+            <div key={item.label} className="ispu-level-item">
+              <span className={`ispu-level-dot ${item.className}`} />
+              <span>{item.label}</span>
+            </div>
+          ))}
+        </div>
+
         <div className="ispu-cards-container">
           {/* Current Card */}
           <div className="ispu-card-block">
@@ -180,7 +247,7 @@ export default function Home() {
                 <span className="ispu-unit">ISPU</span>
               </div>
               <div className="ispu-info">
-                <p className="update-time">Last Update : {loading ? '...' : lastTime}</p>
+                <p className="update-time">Last Update : {loading ? '...' : lastUpdateLabel}</p>
                 <h2 className="location-name">{locationName}</h2>
                 <p className="status-level">
                   Level:{' '}
@@ -225,7 +292,11 @@ export default function Home() {
                 <span className="ispu-unit">ISPU</span>
               </div>
               <div className="ispu-info">
-                <p className="update-time">Prediction for the next hour</p>
+                <p className="update-time">
+                  {loading || nextHourLabel === '-'
+                    ? 'Prediction for the next hour'
+                    : `Prediction for the next hour (${nextHourLabel})`}
+                </p>
                 <h2 className="location-name">{locationName}</h2>
                 <p className="status-level">
                   Level:{' '}
@@ -259,18 +330,22 @@ export default function Home() {
           </div>
         </div>
 
+        <a
+          href="#about-surface-ozone"
+          onClick={handleScrollToOzoneInfo}
+          className="know-more-link"
+        >
+          <strong> WANT TO KNOW MORE ABOUT SURFACE OZONE?</strong>
+        </a>
+
         <div className="bottom-section-grid">
           <div className="map-column">
-            <p className="section-text">
-              We monitor 10 key locations across <strong>Jabodetabek</strong>.<br />
-              Explore the interactive map below to view full area coverage.
-            </p>
             {userCoords && (
               <p className="section-text" style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
                 <svg width="18" height="22" viewBox="0 0 24 24" fill="#EF4444" stroke="#000000" strokeWidth="1.2" style={{ flexShrink: 0 }}>
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
                 </svg>
-                <span>is current your location</span>
+                <span>is current your location. Explore the map below to view full area coverage</span>
               </p>
             )}
             <div className="map-card-wrapper">
@@ -279,18 +354,40 @@ export default function Home() {
           </div>
 
           <div className="buttons-column">
-            <p className="section-text choose-area-text">Choose the area below</p>
+            <p className="section-text choose-area-text">We monitor 10 key locations across <strong>Jabodetabek</strong>.<br />
+                Choose the area below</p>
             <div className="area-buttons-grid">
               {areas.map((area) => (
                 <Link key={area.id} href={`/area/${area.id}`} className="area-btn-link">
                   <button className="area-btn">
-                    {area.name}
+                    <span>{area.name}</span>
+                    <span style={{ display: 'block', fontSize: '0.78em', fontWeight: '600', color: '#1E293B', marginTop: '2px' }}>
+                      {area.description}
+                    </span>
                   </button>
                 </Link>
               ))}
             </div>
           </div>
         </div>
+
+        <section id="about-surface-ozone" className="ozone-info-section">
+          <p className="ozone-info-text">
+            We predict surface ozone (O₃) pollutants across 10 areas in Jabodetabek.<br/>Surface ozone is a harmful, invisible air pollutant that can trap air in the alveoli and cause shortness of breath. It forms through complex chemical reactions involving nitrogen oxides and volatile organic compounds in the presence of heat and sunlight, and its levels tend to rise during hot daytime weather.<br/>This application predicts surface ozone for the next hour from now and provides preventive recommendations to increase your awareness and protect you from the hazards of surface ozone pollution.
+          </p>
+          <p className="ozone-info-regulation">
+            ISPU calculation formulas, indicator colors, and preventive action determinations are adapted from Minister of Environment and Forestry Regulation No. 14 of 2020. Find it{' '}
+            <a
+              href="https://peraturan.bpk.go.id/Details/163466/permen-lhk-no-14-tahun-2020"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="regulation-link"
+            >
+              here
+            </a>
+            .
+          </p>
+        </section>
       </div>
 
       <Image
